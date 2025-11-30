@@ -1,0 +1,20 @@
+.main {
+  --padding-height: calc(6vh + 8px);
+  --padding: var(--padding-height) 12px calc(var(--padding-height) / 6 * 4);
+  --height: calc(100vh - var(--padding-height) * (1 + ((1 / 6) * 4)));
+
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.navbar {
+  //position: fixed;
+  top: 6vh;
+
+  background: rgba($color: #000000, $alpha: .2);
+
+  div.btn:hover {
+    background: red;
+  }
+}

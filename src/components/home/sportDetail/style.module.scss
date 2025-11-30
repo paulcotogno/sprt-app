@@ -1,0 +1,82 @@
+.sportDetail {
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  h1 {
+    margin: 12px 0;
+    font-weight: 500;
+    color: rgba($color: #000000, $alpha: .8);
+
+    margin-bottom: 24px;
+  }
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+
+  margin-bottom: 12px;
+
+  display: flex;
+
+  gap: 4px;
+
+  .wrapper {
+    flex: 1;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    .slider {
+      position: relative;
+
+      flex-grow: 1;
+      flex: 1;
+
+      display: flex;
+      align-items: end;
+
+      .backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+
+        background: #8a1b00;
+
+        border-radius: 20px;
+      }
+
+      .slide {
+        width: 100%;
+
+        z-index: 1;
+
+        background: var(--primary);
+
+        border-radius: 20px;
+
+        .data {
+          color: var(--white);
+          font-weight: 400;
+          font-size: 20px;
+        }
+      }
+    }
+
+    p {
+      text-align: center;
+      margin: 0;
+
+      margin-top: 8px;
+    }
+  }
+}

@@ -1,0 +1,193 @@
+.session {
+  padding: var(--padding);
+  height: var(--height);
+
+  background: #fe3501;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bubble {
+  background: #f7f6f2;
+  width: fit-content;
+  border-radius: 100px;
+
+  padding: 8px 20px;
+
+  font-size: 20px;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  color: var(--white);
+
+  p {
+    font-size: 32px;
+    
+    line-height: 32px;
+
+    margin: 0;
+  }
+
+  p.timer {
+    font-size: 64px;
+    line-height: 64px;
+  }
+}
+
+.infos {
+  display: flex;
+  background: var(--white);
+
+  justify-content: space-around;
+
+  width: calc(100% - 32px);
+
+  border-radius: 24px;
+
+  padding: 16px;
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    flex: 1;
+
+    gap: 16px;
+
+    justify-content: space-between;
+    align-items: center;
+
+    &:first-child::after {
+      content: "";
+      display: block;
+      background: rgba($color: #000000, $alpha: .3);
+
+      border-radius: 10px;
+
+      width: 2px;
+      height: 80%;
+
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      transform: translate(-50%, -50%);
+    }
+
+    p {
+      font-size: 20px;
+      margin: 0;
+      padding: 0;
+
+      font-weight: 400;
+
+      &.nmb {
+        font-size: 64px;
+        line-height: 0.8em;
+      }
+    }
+  }
+}
+
+.endCycle {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+
+  .sports {
+    display: flex;
+    gap: 8px;
+
+    height: 50vh;
+    width: 100%;
+
+    .name {
+      font-size: 20px;
+      font-weight: 200;
+
+      color: var(--white);
+    }
+
+    .sportContainer {
+      flex: 1;
+      flex-grow: 1;
+      
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      position: relative;
+
+      .backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+
+        height: 85%;
+
+        border-radius: 20px;
+
+        background: var(--grayer);
+      }
+
+      .sliderContainer {
+        position: relative;
+
+        height: calc(var(--percent) * 1%);
+        margin-top: auto;
+
+        background: #f7f6f2;
+        width: 100%;
+
+        border-radius: 20px;
+
+        .line {
+          width: 50%;
+          height: 1px;
+
+          background: var(--primary);
+          opacity: .4;
+
+          margin: 6px auto;
+
+          border-radius: 2px;
+        }
+
+        p {
+          color: var(--primary);
+          font-size: 20px;
+          font-weight: 500;
+
+          text-align: center;
+
+          margin: 0;
+
+          &:first-child {
+            margin-top: 20px;
+          }
+
+          &:last-child {
+            font-weight: 200;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+@font-face {
+  font-family: 'Clash Grotesk';
+  src: url("./assets/fonts/ClashGrotesk-Variable.woff2") format('woff2'),
+    url("./assets/fonts/ClashGrotesk-Variable.woff") format('woff');
+}
+
+:root {
+  font-family: "Clash Grotesk", Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+
+  --white: #f7f6f2;
+  --gray: #f0ede6;
+  --grayer: #e1ddda;
+  --primary: #fe3501;
+  --black: #000000;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background: var(--white);
+}

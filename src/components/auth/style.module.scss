@@ -1,0 +1,142 @@
+.main {
+  height: 100vh;
+  width: calc(100vw - 24px);
+
+  background: #fe3501;
+  background: red;
+
+  padding: 48px 12px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    height: fit-content;
+
+    color: white;
+
+    font-size: 24px;
+    font-weight: 600;
+
+    span {
+      width: 8px;
+      height: 8px;
+
+      border-radius: 8px;
+
+      background: #d9d9d9;
+    }
+  }
+
+  .input {
+    width: 100%;
+
+    margin-top: 120px;
+
+    .button {
+      font-size: 20px;
+      font-weight: 700;
+      color: black;
+
+      padding: 8px 24px;
+
+      background: white;
+      border-radius: 100px;
+
+      margin-top: 8px;
+      width: fit-content;
+      margin-left: auto;
+    }
+
+    .text {
+      font-size: 24px;
+
+      font-weight: 600;
+      color: white;
+
+      margin: 0;
+      margin-bottom: 8px;
+    }
+
+    input {
+      --padding: 24px;
+
+      padding: 12px var(--padding);
+      margin: 0;
+
+      width: calc(100% - var(--padding) * 2);
+
+      border-radius: 12px;
+      border: none;
+
+      font-size: 24px;
+      font-weight: 600;
+      font-family: "Clash Grotesk";
+      color: black;
+
+      background: white;
+    }
+  }
+}
+
+
+.password {
+  padding-top: 120px;
+
+  .points {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 60px;
+
+    .point {
+      --size: 16px;
+
+      width: var(--size);
+      height: var(--size);
+
+      border-radius: var(--size);
+
+      background: #d9d9d9;
+    }
+  }
+
+  .passwordWrapper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 4px;
+
+    height: 50vh;
+
+
+    .button {
+      width: 100%;
+      background: white;
+
+      aspect-ratio: 1/1;
+
+      border-radius: 24px;
+
+      font-size: 64px;
+      font-weight: 400;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:nth-last-of-type(2) {
+        grid-column: 2;
+      }
+    }
+  }
+}
