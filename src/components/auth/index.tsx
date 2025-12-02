@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { getContext } from "../../providers/data"
-import styles from './style.module.scss';
 import { motion } from 'motion/react';
-import { getDb } from "../../services/sql.service";
-import { DROP_ALL } from "../../services/migration.service";
+import { useEffect, useRef, useState } from "react";
+import { getContext } from "../../providers/data";
+import styles from './style.module.scss';
 
 export default function AuthPage() {
   const { authServices: { authUser } } = getContext();
@@ -48,17 +46,9 @@ export default function AuthPage() {
     setPassword(passwordW);
   }
 
-  const dropTables = async () => {
-    const db = await getDb()
-
-    db.execute(DROP_ALL);
-  }
-
   return (
     <div className={styles.main}>
-      <button onClick={dropTables}>DROP</button>
-
-      <div className={styles.nav}>
+      <div className={styles.nav} onClick={() => { if(step === 'password') setStep('username') }}>
         <motion.p onClick={() => setType('login')} animate={{ color: type === 'login' ? '#ffffff' : '#d9d9d9', display: step === 'password' && type === 'register' ? 'none' : 'block' }} className={styles.login}>login</motion.p>
         {step === 'username' && <span />}
         <motion.p onClick={() => setType('register')} animate={{ color: type === 'register' ? '#ffffff' : '#d9d9d9', display: step === 'password' && type === 'login' ? 'none' : 'block' }} className={styles.login}>register</motion.p>
@@ -70,9 +60,6 @@ export default function AuthPage() {
           </>
         }
       </div>
-
-      <button onClick={() => { setStep('username'); setName(''); setPassword('') }}>clic</button>
-
       {
         step === 'username' &&
         <div className={styles.input}>

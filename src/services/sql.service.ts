@@ -224,7 +224,8 @@ export interface DetailsMonth {
 export async function getDetailsOfDaysByMonth(month: number, year: number) {
   const db = await getDb();
 
-  const dateStart = new Date(year, month, 1);
+  const dateStart = new Date(year, month, 1)
+  const dateEnd = new Date(year, month + 1, 1)
 
   const res = await db.select<DetailsMonth[]>(`
     SELECT
@@ -240,10 +241,10 @@ export async function getDetailsOfDaysByMonth(month: number, year: number) {
     JOIN
     "Exercise" E ON C.id = E.cycle_id
     WHERE
-    S.start_time >= '$1'
+    S.start_time BETWEEN '${dateStart.toISOString()}' AND '${dateEnd.toISOString()}'
     GROUP BY
     session_date
-    `, [dateStart.toISOString()]);
+    `);
 
   return res;
 }

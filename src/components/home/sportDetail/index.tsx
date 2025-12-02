@@ -12,13 +12,13 @@ interface SportDetails {
   percent: number
 }
 
-export default function SportDetail() {
+export default function SportDetail({ day = new Date() }: { day?: Date }) {
   const { settings: { sports } } = getContext();
 
   const [details, setDetails] = useState<SportDetails[]>();
 
   const getDetails = async () => {
-    const todayDetails = await getDetailBySportByDay(new Date())
+    const todayDetails = await getDetailBySportByDay(day)
 
     const history = await getDetailHistoryBySport();
 
@@ -45,7 +45,7 @@ export default function SportDetail() {
         id: h.id,
         today: todayNumber,
         average: averageNumber,
-        percent: Math.round(todayNumber / averageNumber) * 100
+        percent: Math.round(todayNumber / averageNumber * 100)
       })
     })
 
@@ -54,11 +54,11 @@ export default function SportDetail() {
 
   useEffect(() => {
     getDetails();
-  }, [])
+  }, [day])
 
   return (
     <div className={styles.sportDetail} onClick={getDetails}>
-      <h1>{new Date().toLocaleDateString('fr-Fr', { day: "2-digit", month: 'long' })}</h1>
+      <h1>{day.toLocaleDateString('fr-Fr', { day: "2-digit", month: 'long' })}</h1>
       <div className={styles.container}>
         {
           sports.map(sport => (
@@ -70,7 +70,7 @@ export default function SportDetail() {
                     height: '0%'
                   }}
                   animate={{
-                    height: `${details?.find((d) => d.id === sport.id)?.percent || 0}%`
+                    height: `${Math.min((details?.find((d) => d.id === sport.id)?.percent || 0), 100)}%`
                   }}
                   className={styles.slide}>
                   <div className={styles.data}>

@@ -1,6 +1,7 @@
 import { ErrorServer } from "../types/api";
 
-const backend = 'https://sprt.paulcotogno.com';
+const backend = 'https://sprt.paulcotogno.com'
+//'https://sprt.paulcotogno.com';
 
 export async function fetchApi<T>(input: string, init?: RequestInit): Promise<T> {
   const headers = {

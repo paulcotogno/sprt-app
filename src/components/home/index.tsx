@@ -5,9 +5,16 @@ import AuthPage from '../auth';
 import { Calendar } from './calendar';
 import SportDetail from './sportDetail';
 import styles from './style.module.scss';
+import { Settings } from '../settings';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 
 export default function Home() {
-  const { auth: { user, isConnected }, authServices: { disconnect } } = getContext();
+  const { auth: { user, isConnected } } = getContext();
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const [dateSelected, setDateSelected] = useState(new Date());
 
   if (!isConnected) return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', width: '100vw' }}>
@@ -18,13 +25,18 @@ export default function Home() {
   if (isConnected && !user) return <AuthPage />
 
   return (
-    <div className={styles.container}>
-      <SportDetail />
-      <Calendar />
-      <div className={styles.btm_btn}>
-        <Link to="/session" className={styles.btn}>BEGIN</Link>
-        <div className={styles.btn} onClick={disconnect}>P</div>
-      </div>
-    </div>
+    <>
+      <motion.div animate={{ scale: settingsOpen ? 0.95 : 1 }} style={{}} transition={{ bounce: 0, duration: 0.2, ease: 'easeOut' }} className={styles.container}>
+        <SportDetail day={dateSelected} />
+        <Calendar changeDate={setDateSelected} date={dateSelected} />
+        <div className={styles.btm_btn}>
+          <Link to="/session" className={styles.btn}>BEGIN</Link>
+          <div className={styles.btn} onClick={() => setSettingsOpen(true)}>P</div>
+        </div>
+      </motion.div>
+      <AnimatePresence>
+        {settingsOpen && <Settings close={() => setSettingsOpen(false)} />}
+      </AnimatePresence>
+    </>
   )
 }

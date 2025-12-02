@@ -1,8 +1,9 @@
 import clsx from 'clsx';
-import { PanInfo, motion, useSpring, useTransform } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, PanInfo, motion, useSpring, useTransform } from 'motion/react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { DetailsMonth, getDetailsOfDaysByMonth } from '../../../services/sql.service';
 import styles from './style.module.scss';
+import { getDateFormated } from '../../../utils';
 
 
 interface Base {
@@ -14,7 +15,7 @@ interface Base {
   prevHeight: number
 }
 
-export const Calendar = () => {
+export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
   const type = "MONTH";
 
   const [day, setDay] = useState<number>(new Date().getDate());
@@ -34,7 +35,7 @@ export const Calendar = () => {
       const currentDay = new Date(year, (month + monthIndex), i);
 
       days.push({
-        date_details: `${currentDay.getFullYear()}-${currentDay.getMonth() + 1}-${currentDay.getDate()}`,
+        date_details: `${currentDay.getFullYear()}-${(currentDay.getMonth() + 1).toString().padStart(2, '0')}-${currentDay.getDate().toString().padStart(2, '0')}`,
         date: currentDay.toLocaleDateString('fr-FR'),
         day: i,
         month: (month + monthIndex),
@@ -123,11 +124,31 @@ export const Calendar = () => {
     })
   }, [dayInStr])
 
+  const checkIfActualMonth = (month: number) => {
+    const actualMonth = new Date().getMonth()
+
+    return month === actualMonth;
+  }
+
+  const clicToday = () => {
+    const today = new Date()
+
+    changeDate(today)
+
+    setDay(today.getDate())
+    setMonth(today.getMonth())
+    setYear(today.getFullYear())
+  }
+
   return (
     <div>
       <div className={styles.infos}>
         <div className={styles.info}>
           <div className={styles.calendar}>{new Date(year, month, day).toLocaleString('fr-FR', { month: 'long' })} {year}</div>
+          <AnimatePresence>
+            {(getDateFormated(date) !== getDateFormated(new Date()) || !checkIfActualMonth(month)) &&
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={styles.return} onClick={clicToday}>today</motion.div>}
+          </AnimatePresence>
         </div>
         <div className={styles.days}>
           {
@@ -140,7 +161,7 @@ export const Calendar = () => {
       <CalendarGrid change={change} month={month} base={base} dragging={dragging} setDragging={setDragging}>
         {
           new Array(200).fill('').map((_, index) => (
-            <CalendarDay key={index} day={dayInStr[index]} dragging={dragging} data={monthData} month={month} />
+            <CalendarDay changeDate={changeDate} date={date} key={index} day={dayInStr[index]} dragging={dragging} data={monthData} month={month} />
           ))
         }
       </CalendarGrid>
@@ -157,12 +178,14 @@ interface Day {
   isToday: boolean;
 }
 
-const CalendarDay = ({ day, month, data, dragging }: { day: Day | undefined, dragging: boolean, month: number, data?: DetailsMonth[] }) => {
+const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Day | undefined, dragging: boolean, month: number, data?: DetailsMonth[], changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
   if (!day) return;
+
+  const actualDate = new Date(Number(day.date_details.split('-')[0]), day.month, day.day)
 
   const dataDay = data?.find((d) => d.session_date === day?.date_details);
 
-  const maxExosInThisMonth = data?.reduce((d, c) => c.total_exercises + d, 0)
+  const maxExosInThisMonth = data?.reduce((d, c) => Math.max(c.total_exercises, d), 0)
 
   const cp = useSpring(0);
 
@@ -174,9 +197,9 @@ const CalendarDay = ({ day, month, data, dragging }: { day: Day | undefined, dra
     if (dataDay.session_date.split('-')[1] !== (month + 1).toString()) {
       cp.set(0)
     } else {
-      cp.set(dataDay.total_exercises / maxExosInThisMonth * 80)
+      cp.set(dataDay.total_exercises / maxExosInThisMonth * 50)
     }
-  }, [month, data, dragging])
+  }, [month, data, dragging, day, dataDay])
 
   return (
     <motion.div
@@ -185,17 +208,18 @@ const CalendarDay = ({ day, month, data, dragging }: { day: Day | undefined, dra
         background: dragging ? '#f0ede6' : (day.month === month) ? '#f0ede6' : '#f7f6f2',
         color: dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff'
       }}
+      onClick={() => changeDate(actualDate)}
 
       key={day.date}
       className={clsx(styles.element, (day.month === month) && styles.current)} id={`bloc-${day.date}`}
       style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek, "--data": data } as React.CSSProperties}>
-      <p>
-        <span>{day.day}</span>
-        <motion.span
+      <p className={getDateFormated(date) === getDateFormated(actualDate) ? styles.current : ''} style={{ '--background': dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff' } as React.CSSProperties}>
+        <div className={styles.span}>{day.day}</div>
+        <motion.div
           style={{
             clipPath: d
           }}
-          className={styles.icon}>{day.day}</motion.span>
+          className={`${styles.span} ${styles.icon}`}>{day.day}</motion.div>
       </p>
     </motion.div>
   )

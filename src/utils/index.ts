@@ -15,3 +15,7 @@ export const fakePromiseVoid = () => {
     }, 300);
   });
 }
+
+export const getDateFormated = (d: Date) => {
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+}
