@@ -287,10 +287,11 @@ GROUP BY
   return res;
 }
 
-interface DetailsHistory {
+export interface DetailsHistory {
   id: string,
   exercises_count: number,
-  total_sport_value: number
+  total_sport_value: number,
+  max_sport_value: number
 }
 
 export async function getDetailHistoryBySport() {
@@ -299,7 +300,8 @@ export async function getDetailHistoryBySport() {
   SELECT
     Sp.id,
     COUNT(E.id) AS exercises_count,
-    SUM(E.value) AS total_sport_value
+    SUM(E.value) AS total_sport_value,
+    MAX(E.value) AS max_sport_value
 FROM
     Session S
 JOIN
@@ -319,7 +321,7 @@ GROUP BY
 export interface getSportsInterface {
   name: string,
   id: string,
-  type: string
+  type: 'REP' | 'TIME'
 }
 
 export async function getSports() {
@@ -330,13 +332,4 @@ export async function getSports() {
     JOIN SportType St ON Sp.type_id = St.id
   `
   return db.select<getSportsInterface[]>(sql);
-}
-
-export async function getTest() {
-  const db = await getDb();
-  const query = `
-    SELECT *
-    FROM Sport
-  `
-  return db.select(query);
 }

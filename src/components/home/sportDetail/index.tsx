@@ -45,7 +45,7 @@ export default function SportDetail() {
         id: h.id,
         today: todayNumber,
         average: averageNumber,
-        percent: (todayNumber / averageNumber) * 100
+        percent: Math.round(todayNumber / averageNumber) * 100
       })
     })
 

@@ -1,47 +1,20 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction } from "react"
+import InputNb from "./number"
+import InputTime from "./time"
 
-import { motion, PanInfo, useMotionValue, useTransform } from "motion/react";
-import styles from './style.module.scss';
+interface InputProps {
+  value: number,
+  setValue: Dispatch<SetStateAction<number>>,
+  //TODO Regardez quoi faire pour automatiquement sort avec les sporttype de la db
+  type: string
+}
 
-export default function InputNb({ value, setValue }: { value: number, setValue: Dispatch<SetStateAction<number>> }) {
-  const [val, setVal] = useState<number>(value);
+export const Input = ({ value, setValue, type }: InputProps) => {
 
-  const nb = useMotionValue(val);
-  
-  useEffect(() => {
-    setValue(val);
-  }, [val])
-  
-  useEffect(() => {
-    nb.jump(value);
-    setVal(value);
-  }, [value])
-
-  const roundedValue = useTransform(nb, Math.round);
-
-  const displayValue = useTransform(roundedValue, (latest) =>
-    latest.toString().padStart(2, '0')
-  );
-
-  const onDrag = (_: MouseEvent, info: PanInfo) => {
-    let number = (info.offset.y / 20) + val;
-    nb.set(number < 0 ? 0 : (number > 99 ? 99 : number));
-  }
-
-  const onDragEnd = () => {
-    setVal(roundedValue.get());
-  }
-
-  return (
-    <div className={styles.input_container}>
-      <motion.p
-        drag="y" whileDrag={{ opacity: 0.9, scale: 0.8 }}
-        onDrag={onDrag} onDragEnd={onDragEnd}
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ bottom: roundedValue.get() === 99 ? 0 : 0.1, top: roundedValue.get() === 0 ? 0 : 0.1 }}
-      >
-        {displayValue}
-      </motion.p>
-    </div>
-  )
+  if (type === 'REP')
+    return <InputNb value={value} setValue={setValue} />
+  else if (type === 'TIME')
+    return <InputTime value={value} setValue={setValue} />
+ 
+  return <p>bah alors</p>
 }

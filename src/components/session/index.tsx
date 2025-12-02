@@ -3,7 +3,9 @@ import { useNavigate } from "react-router";
 import { getContext } from "../../providers/data";
 import { getSessionContext } from "../../providers/session";
 
-import InputNb from "./input";
+import { useTimer } from "../../hooks/timer";
+import { DetailsHistory, getDetailHistoryBySport } from "../../services/sql.service";
+import { Input } from "./input";
 import NxtBtn from "./nxtBtn";
 import styles from './style.module.scss';
 
@@ -28,6 +30,14 @@ export default function Session() {
   )
 }
 
+const Timer = ({ className }: { className: string }) => {
+  const { timeFormated } = useTimer({});
+
+  return (
+    <p className={className}>{timeFormated}</p>
+  )
+}
+
 const Cycle = () => {
   const { helpers: { actualCycle }, services: { addExercise } } = getSessionContext();
   const { settings: { sports } } = getContext();
@@ -37,11 +47,15 @@ const Cycle = () => {
   if (!actualCycle) return;
 
   const nxtExercise = () => {
-    console.log(sports);
-
     addExercise({ sportId: sports[actualCycle.exercises.length].id, value });
     setValue(0);
   }
+
+  const [detailsHistory, setDetailsHistory] = useState<DetailsHistory[]>([]);
+
+  useEffect(() => {
+    getDetailHistoryBySport().then((details) => setDetailsHistory(details))
+  }, [actualCycle.id])
 
   if (actualCycle.exercises.length === sports.length) return <MidCycleScreen />
 
@@ -53,26 +67,36 @@ const Cycle = () => {
         {`${actualCycle.cycle_number + 1}e cycle`}
       </div>
       <div className={styles.top}>
-        <p className={styles.timer}>2:31</p>
+        {sports[actualCycle.exercises.length].type !== 'TIME' && <Timer key={sports[actualCycle.exercises.length].name} className={styles.timer} />}
         <p>{sports[actualCycle.exercises.length].name}</p>
       </div>
       <div style={{ width: '100%' }}>
-        <InputNb value={value} setValue={setValue} />
+        <DetailsBySport sportId={sports[actualCycle.exercises.length].id} details={detailsHistory} />
+        <Input value={value} setValue={setValue} type={sports[actualCycle.exercises.length].type} />
         {
           value > 0 && <NxtBtn nextFnc={nxtExercise} />
         }
       </div>
-      <div className={styles.infos}>
-        <div className={styles.info}>
-          <p>avg.</p>
-          <p className={styles.nmb}>13</p>
-        </div>
-        <div className={styles.info}>
-          <p>max.</p>
-          <p className={styles.nmb}>15</p>
-        </div>
-      </div>
     </>
+  )
+}
+
+const DetailsBySport = ({ sportId, details }: { sportId: string, details: DetailsHistory[] }) => {
+  const detail = details.find((d) => d.id === sportId);
+
+  if (!detail) return <p>go go go</p>;
+
+  return (
+    <div className={styles.infos}>
+      <div className={styles.info}>
+        <p>avg.</p>
+        <p className={styles.nmb}>{Math.round(detail.total_sport_value / detail.exercises_count)}</p>
+      </div>
+      <div className={styles.info}>
+        <p>max.</p>
+        <p className={styles.nmb}>{detail.max_sport_value}</p>
+      </div>
+    </div>
   )
 }
 
@@ -90,7 +114,6 @@ const MidCycleScreen = () => {
 
   // recuperer les stats depuis le provider general
   // montrer par rapport a la moyenne pour les exos
-  // montrer le temps qu'on passe sur le middle screen
 
   if (!actualCycle) return;
 
@@ -102,7 +125,7 @@ const MidCycleScreen = () => {
         {`${actualCycle.cycle_number + 1}e cycle`}
       </div>
       <div className={styles.top}>
-        <p className={styles.timer}>2:31</p>
+        <Timer className={styles.timer} />
       </div>
       <div className={styles.sports}>
         {
