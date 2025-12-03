@@ -2,19 +2,19 @@
   position: relative;
   overflow: hidden;
 
-  user-select: none;
-
   margin-bottom: 12px;
+
+  display: flex;
 }
 
 .grid {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 
-  gap: 4px;
-
   width: 100%;
+  align-self: flex-end;
+
+  gap: 4px;
 }
 
 .element {
@@ -31,6 +31,21 @@
   justify-content: center;
 
   grid-column: var(--day);
+
+  background: #f7f6f2;
+  color: #e2e0e0ff;
+
+  transition: all 0.5s ease;
+
+  &.dragging {
+    background: #f0ede6;
+    color: #0e0e0e;
+  }
+
+  &.current {
+    background: #f0ede6;
+    color: #0e0e0e;
+  }
 
   p {
     position: relative;

@@ -1,9 +1,9 @@
 import clsx from 'clsx';
-import { AnimatePresence, PanInfo, motion, useSpring, useTransform } from 'motion/react';
-import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, PanInfo, motion, motionValue, useAnimate, useTransform } from 'motion/react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { DetailsMonth, getDetailsOfDaysByMonth } from '../../../services/sql.service';
-import styles from './style.module.scss';
 import { getDateFormated } from '../../../utils';
+import styles from './style.module.scss';
 
 
 interface Base {
@@ -105,22 +105,34 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
     const lastDayElem = findBloc(month + 1, 0);
 
     //next
-    const nextDayElem = findBloc(month - 1, 1);
-    const lastNextDayElem = findBloc(month, 0);
+    const prevDayElem = findBloc(month - 1, 1);
+    const lastPrevDayElem = findBloc(month, 0);
 
     //prev
-    const prevDayElem = findBloc(month + 1, 1);
-    const lastPrevDayElem = findBloc(month + 2, 0);
+    const nextDayElem = findBloc(month + 1, 1);
+    const lastNextDayElem = findBloc(month + 2, 0);
 
     if (!firstDayElem || !getContainerBox || !lastDayElem || !nextDayElem || !prevDayElem || !lastNextDayElem || !lastPrevDayElem) return;
 
+    const height = lastDayElem.bottom - firstDayElem.top;
+
+    const top = lastDayElem.bottom - getContainerBox.bottom;
+
+    const nextHeight = lastNextDayElem.bottom - nextDayElem.top;
+
+    const next = lastDayElem.bottom - lastNextDayElem.bottom;
+
+    const prevHeight = lastPrevDayElem.bottom - prevDayElem.top;
+
+    const prev = lastDayElem.bottom - lastPrevDayElem.bottom;
+
     setBase({
-      top: firstDayElem.top - getContainerBox.top - 4,
-      height: lastDayElem.bottom - firstDayElem.top + 4,
-      next: firstDayElem.top - prevDayElem.top,
-      prev: firstDayElem.top - nextDayElem.top,
-      prevHeight: lastNextDayElem.bottom - nextDayElem.top + 4,
-      nextHeight: lastPrevDayElem.bottom - prevDayElem.top + 4
+      top,
+      height,
+      next,
+      prev,
+      prevHeight,
+      nextHeight
     })
   }, [dayInStr])
 
@@ -158,12 +170,14 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
           }
         </div>
       </div>
-      <CalendarGrid change={change} month={month} base={base} dragging={dragging} setDragging={setDragging}>
-        {
-          new Array(200).fill('').map((_, index) => (
-            <CalendarDay changeDate={changeDate} date={date} key={index} day={dayInStr[index]} dragging={dragging} data={monthData} month={month} />
-          ))
-        }
+      <CalendarGrid change={change} month={month} base={base} setDragging={(val: boolean) => setDragging(val)}>
+        <>
+          {
+            dayInStr.map((day) => (
+              <CalendarDay changeDate={changeDate} date={date} day={day} dragging={dragging} data={monthData} month={month} />
+            ))
+          }
+        </>
       </CalendarGrid>
     </div>
   )
@@ -183,15 +197,14 @@ const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Da
 
   const actualDate = new Date(Number(day.date_details.split('-')[0]), day.month, day.day)
 
-  const dataDay = data?.find((d) => d.session_date === day?.date_details);
-
-  const maxExosInThisMonth = data?.reduce((d, c) => Math.max(c.total_exercises, d), 0)
-
-  const cp = useSpring(0);
+  const cp = motionValue(0);
 
   const d = useTransform(cp, (o) => `circle(${o}% at center)`);
 
   useEffect(() => {
+    const maxExosInThisMonth = data?.reduce((d, c) => Math.max(c.total_exercises, d), 0)
+    const dataDay = data?.find((d) => d.session_date === day?.date_details);
+
     if (!dataDay || !maxExosInThisMonth) return;
 
     if (dataDay.session_date.split('-')[1] !== (month + 1).toString()) {
@@ -199,21 +212,16 @@ const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Da
     } else {
       cp.set(dataDay.total_exercises / maxExosInThisMonth * 50)
     }
-  }, [month, data, dragging, day, dataDay])
+  }, [month, data])
 
   return (
-    <motion.div
-      initial={{ background: "#f0ede6", color: "#0e0e0e" }}
-      animate={{
-        background: dragging ? '#f0ede6' : (day.month === month) ? '#f0ede6' : '#f7f6f2',
-        color: dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff'
-      }}
+    <div
       onClick={() => changeDate(actualDate)}
-
-      key={day.date}
-      className={clsx(styles.element, (day.month === month) && styles.current)} id={`bloc-${day.date}`}
+      className={clsx(styles.element, (day.month === month) && styles.current, dragging && styles.dragging)} id={`bloc-${day.date}`}
       style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek, "--data": data } as React.CSSProperties}>
-      <p className={getDateFormated(date) === getDateFormated(actualDate) ? styles.current : ''} style={{ '--background': dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff' } as React.CSSProperties}>
+      <p className={getDateFormated(date) === getDateFormated(actualDate) ? styles.current : ''}
+        style={{ '--background': dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff' } as React.CSSProperties}
+      >
         <div className={styles.span}>{day.day}</div>
         <motion.div
           style={{
@@ -221,85 +229,74 @@ const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Da
           }}
           className={`${styles.span} ${styles.icon}`}>{day.day}</motion.div>
       </p>
-    </motion.div>
+    </div>
   )
 }
 
 interface CalendarGrid {
-  children: React.ReactElement[],
+  children: React.ReactElement,
   base: Base,
   change: (t: "NXT" | "PRV") => void,
   month: number,
-  dragging: boolean,
-  setDragging: (v: boolean) => void,
+  setDragging: (val: boolean) => void
 }
 
 const CalendarGrid = ({ children, change, month, base, setDragging }: CalendarGrid) => {
-  const [snapBack, setSnapBack] = useState<number>(0);
-  const [height, setHeight] = useState<number | undefined>();
-  const [anim, setAnim] = useState<boolean>(true);
+  const [_, animate] = useAnimate();
 
-  const container = useRef<HTMLDivElement>(null);
+  const height = motionValue(base.height || 10000)
 
-  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    const offset = info.offset.y;
-    const velocity = info.velocity.y;
+  const y = motionValue(0);
 
-    if (offset < -100 || velocity < -500) {
-      setSnapBack(base.next);
-      setHeight(base.nextHeight);
-      //setTop(-base.nextTop);
-      //addChangeColor
-      setTimeout(() => {
-        setAnim(false)
-        change("NXT")
-      }, 300)
-    } else if (offset > 100 || velocity > 500) {
-      setSnapBack(base.prev);
-      setHeight(base.prevHeight);
-      //setTop(-base.prevTop);
-      //addChangeColor
-      setTimeout(() => {
-        setAnim(false);
-        change("PRV");
-      }, 300)
-    }
+  const yCalendar = useTransform(y, (val) => val + -base.top)
 
-    setTimeout(() => {
-      setDragging(false)
-    }, 300)
+  const handlePanStart = () => {
+    setDragging(true)
+  }
+
+  const handlePan = (_: MouseEvent, info: PanInfo) => {
+    y.set(info.offset.y)
   }
 
   useEffect(() => {
-    if (!container.current) return;
-
-    //container.current.style.top = `-${base.top}px`;
-    container.current.style.transform = 'none';
-
-    setSnapBack(0);
-    setAnim(true);
+    y.set(0)
   }, [base])
 
+  const handlePanEnd = (_: MouseEvent, info: PanInfo) => {
+    if (Math.abs(info.offset.y) > 100 || Math.abs(info.velocity.y) > 500) {
+      animate(height, info.offset.y < 0 ? base.nextHeight : base.prevHeight, {
+        onComplete() {
+          console.log('completed', height.get())
+        }
+      })
+      animate(y, info.offset.y < 0 ? base.next : base.prev, {
+        onComplete() {
+          change(info.offset.y < 0 ? 'NXT' : 'PRV')
+          setDragging(false)
+        },
+      })
+    } else {
+      animate(y, 0, {
+        type: 'spring', stiffness: 300, damping: 30, onComplete: () => {
+          setDragging(false)
+        }
+      })
+    }
+  }
+
   return (
-    <motion.div layout className={styles.grid_container}
-      animate={{ height: height || base.height }}
+    <motion.div className={styles.grid_container}
+      style={{ height: height }}
     >
       <motion.div
-        ref={container}
         className={styles.grid}
-        key={month}
-        animate={anim && {
-          y: snapBack,
-        }}
-        onDrag={() => setDragging(true)}
+        onPanStart={handlePanStart}
+        onPan={handlePan}
+        onPanEnd={handlePanEnd}
         style={{
-          top: -base.top
+          y: yCalendar
         }}
-        transition={{ duration: 0.3 }}
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={0.8}
-        onDragEnd={handleDragEnd}
+        key={month}
       >
         {children}
       </motion.div>

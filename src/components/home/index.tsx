@@ -1,13 +1,13 @@
 import { Link } from 'react-router';
 
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 import { getContext } from '../../providers/data';
 import AuthPage from '../auth';
+import { Settings } from '../settings';
 import { Calendar } from './calendar';
 import SportDetail from './sportDetail';
 import styles from './style.module.scss';
-import { Settings } from '../settings';
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 
 export default function Home() {
   const { auth: { user, isConnected } } = getContext();

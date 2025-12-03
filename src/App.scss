@@ -29,6 +29,12 @@ body {
   margin: 0;
 
   user-select: none;
+
+  touch-action: none;
+}
+
+* {
+  touch-action: pan-x;
 }
 
 body {
