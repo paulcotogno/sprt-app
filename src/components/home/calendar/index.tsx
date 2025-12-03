@@ -24,8 +24,6 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
 
 
   /// ANIMATION
-  const [dragging, setDragging] = useState(false);
-
   const getDaysFromMonth = (monthIndex: number) => {
     const monthNbDays = new Date(year, (month + monthIndex) + 1, 0).getDate();
 
@@ -170,14 +168,12 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
           }
         </div>
       </div>
-      <CalendarGrid change={change} month={month} base={base} setDragging={(val: boolean) => setDragging(val)}>
-        <>
-          {
-            dayInStr.map((day) => (
-              <CalendarDay changeDate={changeDate} date={date} day={day} dragging={dragging} data={monthData} month={month} />
-            ))
-          }
-        </>
+      <CalendarGrid change={change} month={month} base={base}>
+        {
+          dayInStr.map((day) => (
+            <CalendarDay key={day.date} changeDate={changeDate} date={date} day={day} data={monthData} month={month} />
+          ))
+        }
       </CalendarGrid>
     </div>
   )
@@ -192,14 +188,15 @@ interface Day {
   isToday: boolean;
 }
 
-const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Day | undefined, dragging: boolean, month: number, data?: DetailsMonth[], changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
-  if (!day) return;
-
+const CalendarDay = ({ day, month, data, changeDate, date }: { day: Day, month: number, data?: DetailsMonth[], changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
   const actualDate = new Date(Number(day.date_details.split('-')[0]), day.month, day.day)
+
+  const [_, animate] = useAnimate();
 
   const cp = motionValue(0);
 
   const d = useTransform(cp, (o) => `circle(${o}% at center)`);
+
 
   useEffect(() => {
     const maxExosInThisMonth = data?.reduce((d, c) => Math.max(c.total_exercises, d), 0)
@@ -208,40 +205,37 @@ const CalendarDay = ({ day, month, data, dragging, changeDate, date }: { day: Da
     if (!dataDay || !maxExosInThisMonth) return;
 
     if (dataDay.session_date.split('-')[1] !== (month + 1).toString()) {
-      cp.set(0)
+      animate(cp, 0)
     } else {
-      cp.set(dataDay.total_exercises / maxExosInThisMonth * 50)
+      animate(cp, dataDay.total_exercises / maxExosInThisMonth * 40 + 30)
     }
-  }, [month, data])
+  }, [month, data, day, date])
 
   return (
     <div
       onClick={() => changeDate(actualDate)}
-      className={clsx(styles.element, (day.month === month) && styles.current, dragging && styles.dragging)} id={`bloc-${day.date}`}
-      style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek, "--data": data } as React.CSSProperties}>
-      <p className={getDateFormated(date) === getDateFormated(actualDate) ? styles.current : ''}
-        style={{ '--background': dragging ? '#0e0e0e' : (day.month === month) ? '#0e0e0e' : '#e2e0e0ff' } as React.CSSProperties}
-      >
-        <div className={styles.span}>{day.day}</div>
-        <motion.div
-          style={{
-            clipPath: d
-          }}
-          className={`${styles.span} ${styles.icon}`}>{day.day}</motion.div>
-      </p>
+      className={clsx(styles.element, (day.month === month) && styles.current, getDateFormated(date) === getDateFormated(actualDate) && styles.currentElem,
+        // dragging && styles.dragging
+      )} id={`bloc-${day.date}`}
+      style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek } as React.CSSProperties}>
+      <div className={styles.span}>{day.day}</div>
+      <motion.div
+        style={{
+          clipPath: d
+        }}
+        className={`${styles.span} ${styles.icon}`}>{day.day}</motion.div>
     </div>
   )
 }
 
 interface CalendarGrid {
-  children: React.ReactElement,
+  children: React.ReactElement[],
   base: Base,
   change: (t: "NXT" | "PRV") => void,
-  month: number,
-  setDragging: (val: boolean) => void
+  month: number
 }
 
-const CalendarGrid = ({ children, change, month, base, setDragging }: CalendarGrid) => {
+const CalendarGrid = ({ children, change, base }: CalendarGrid) => {
   const [_, animate] = useAnimate();
 
   const height = motionValue(base.height || 10000)
@@ -251,7 +245,7 @@ const CalendarGrid = ({ children, change, month, base, setDragging }: CalendarGr
   const yCalendar = useTransform(y, (val) => val + -base.top)
 
   const handlePanStart = () => {
-    setDragging(true)
+    //setDragging(true)
   }
 
   const handlePan = (_: MouseEvent, info: PanInfo) => {
@@ -272,14 +266,12 @@ const CalendarGrid = ({ children, change, month, base, setDragging }: CalendarGr
       animate(y, info.offset.y < 0 ? base.next : base.prev, {
         onComplete() {
           change(info.offset.y < 0 ? 'NXT' : 'PRV')
-          setDragging(false)
+          //setDragging(false)
         },
       })
     } else {
       animate(y, 0, {
-        type: 'spring', stiffness: 300, damping: 30, onComplete: () => {
-          setDragging(false)
-        }
+        type: 'spring', stiffness: 300, damping: 30
       })
     }
   }
@@ -296,7 +288,6 @@ const CalendarGrid = ({ children, change, month, base, setDragging }: CalendarGr
         style={{
           y: yCalendar
         }}
-        key={month}
       >
         {children}
       </motion.div>
