@@ -59,6 +59,19 @@ const MIGRATION_CREATE_SPORT = `
     );
 `
 
+const MIGRATION_CREATE_SPORT_DEVICE = `
+    CREATE TABLE IF NOT EXISTS SportUser (
+        id TEST PRIMARY KEY,
+        sport_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        updated_at DATETIME DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'now', 'utc') || 'Z'),
+        synced_at DATETIME,
+        is_deleted BOOLEAN DEFAULT false,
+        FOREIGN KEY (sport_id) REFERENCES Sport(id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES User(id) ON DELETE CASCADE
+    )
+`
+
 // V4: Création de la table Exercice
 const MIGRATION_CREATE_EXERCISE = `
     CREATE TABLE IF NOT EXISTS Exercise (
@@ -81,6 +94,7 @@ DELETE FROM Sport;
 DELETE FROM SportType;
 DELETE FROM Cycle;
 DELETE FROM Session;
+DELETE FROM SportUser;
 DELETE FROM User;
 `;
 
@@ -90,6 +104,7 @@ DROP TABLE SportType;
 DROP TABLE Sport;
 DROP TABLE Session;
 DROP TABLE Cycle;
+DROP TABLE SportUser;
 DROP TABLE Exercise;
 `
 
@@ -103,7 +118,11 @@ export default async function migrations() {
     await db.execute(MIGRATION_CREATE_CYCLE);
     await db.execute(MIGRATION_CREATE_SPORT_TYPE);
     await db.execute(MIGRATION_CREATE_SPORT);
+    await db.execute(MIGRATION_CREATE_SPORT_DEVICE);
     await db.execute(MIGRATION_CREATE_EXERCISE);
+
+    //await db.execute(REMOVE_ALL)
+    //await db.execute(DROP_ALL)
 
     return db;
 }

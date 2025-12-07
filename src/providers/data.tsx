@@ -1,11 +1,13 @@
 import Database from "@tauri-apps/plugin-sql";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import migrations, { REMOVE_ALL } from "../services/migration.service";
-import { AuthUserService, createSession, getDb, getSports, retrieveUser } from "../services/sql.service";
+import { AuthUserService, createSession, getDb, retrieveSports, getSportsInterface, getSportsUser, retrieveSportsUser, retrieveUser } from "../services/sql.service";
+import { updateOrCreateSportsUser } from "../services/sql/syncDown.service";
 import { SyncApp } from "../services/sync/down.service";
-import { Session, Settings } from "../types/provider";
+import { Session, Settings, SportUpdate } from "../types/provider";
 import { UserDb } from "../types/sql";
 import { fakePromise, fakePromiseVoid } from "../utils";
+import { updateSportUser } from "../services/sql/sportsUser.service";
 
 interface AuthParams {
   type: 'login' | 'register',
@@ -35,7 +37,9 @@ const DataContext = createContext<DataContextInterface>({
     user: undefined
   },
   settings: {
-    sports: []
+    sports: [],
+    all_sports: [],
+    updateSport: () => { }
   },
   authServices: {
     authUser: fakePromiseVoid,
@@ -58,7 +62,8 @@ export default function DataProvider({ children }: { children: React.ReactNode }
 
   const [db, setDb] = useState<Database>();
 
-  const [settings, setSettings] = useState<Settings>({ sports: [] });
+  const [all_sports, setAllSports] = useState<getSportsInterface[]>([]);
+  const [sports, setSports] = useState<getSportsInterface[]>([]);
 
   const initialize = async () => {
     const db = await migrations();
@@ -71,13 +76,17 @@ export default function DataProvider({ children }: { children: React.ReactNode }
     if (!user) return;
 
     setUser(user)
-    const sports = await getSports();
-    setSettings({ sports })
+
+    const all_sports = await retrieveSports();
+    setAllSports(all_sports)
 
     await SyncApp(user.user_token);
 
-    const sportsSynced = await getSports();
-    setSettings({ sports: sportsSynced })
+    const allSportsSynced = await retrieveSports();
+    setAllSports(allSportsSynced)
+
+    const sports = await retrieveSportsUser(user.id);
+    setSports(sports)
   }
 
   useEffect(() => {
@@ -99,6 +108,16 @@ export default function DataProvider({ children }: { children: React.ReactNode }
     return 'ok';
   }
 
+  const updateSport = async ({ sportsUser }: SportUpdate) => {
+    if (!user) return;
+    
+    await updateSportUser(sportsUser, user.id)
+
+    const sportUser = await retrieveSportsUser(user.id);
+
+    setSports(sportUser)
+  }
+
   const authUser = async ({ type, name, password }: AuthParams) => {
     await AuthUserService({ name, password, type });
 
@@ -106,14 +125,17 @@ export default function DataProvider({ children }: { children: React.ReactNode }
 
     if (!user) {
       console.error(`still no user ????? ${user}`)
-      throw Error(`pas de user apres la creation`);
+      throw Error(`pas de user apres la creation`)
     }
 
     setUser(user);
     await SyncApp(user.user_token)
 
-    const sports = await getSports();
-    setSettings({ sports })
+    const all_sports = await retrieveSports();
+    setAllSports(all_sports)
+
+    const sports = await retrieveSportsUser(user.id);
+    setSports(sports)
   }
 
   const disconnect = async () => {
@@ -122,7 +144,8 @@ export default function DataProvider({ children }: { children: React.ReactNode }
     await db.execute(REMOVE_ALL);
 
     setUser(undefined);
-    setSettings({ sports: [] });
+    setAllSports([])
+    setSports([])
     setSession(false);
     setActualCycleId(0);
   }
@@ -130,6 +153,12 @@ export default function DataProvider({ children }: { children: React.ReactNode }
   const authServices = {
     authUser,
     disconnect
+  }
+
+  const settings = {
+    all_sports,
+    sports,
+    updateSport
   }
 
   return (

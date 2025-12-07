@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { AnimatePresence, PanInfo, motion, motionValue, useAnimate, useTransform } from 'motion/react';
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
-import { DetailsMonth, getDetailsOfDaysByMonth } from '../../../services/sql.service';
-import { getDateFormated } from '../../../utils';
+import { DetailsMonth, getDetailsOfDaysByMonth } from '../../services/sql.service';
+import { getDateFormated } from '../../utils';
 import styles from './style.module.scss';
 
 
@@ -191,12 +191,15 @@ interface Day {
 const CalendarDay = ({ day, month, data, changeDate, date }: { day: Day, month: number, data?: DetailsMonth[], changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
   const actualDate = new Date(Number(day.date_details.split('-')[0]), day.month, day.day)
 
+  const isToday = useMemo(() => {
+    return getDateFormated(date) === getDateFormated(actualDate)
+  }, [date])
+
   const [_, animate] = useAnimate();
 
   const cp = motionValue(0);
 
   const d = useTransform(cp, (o) => `circle(${o}% at center)`);
-
 
   useEffect(() => {
     const maxExosInThisMonth = data?.reduce((d, c) => Math.max(c.total_exercises, d), 0)
@@ -209,12 +212,12 @@ const CalendarDay = ({ day, month, data, changeDate, date }: { day: Day, month: 
     } else {
       animate(cp, dataDay.total_exercises / maxExosInThisMonth * 40 + 30)
     }
-  }, [month, data, day, date])
+  }, [month, data, day])
 
   return (
     <div
       onClick={() => changeDate(actualDate)}
-      className={clsx(styles.element, (day.month === month) && styles.current, getDateFormated(date) === getDateFormated(actualDate) && styles.currentElem,
+      className={clsx(styles.element, (day.month === month) && styles.current, isToday && styles.currentElem,
         // dragging && styles.dragging
       )} id={`bloc-${day.date}`}
       style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek } as React.CSSProperties}>

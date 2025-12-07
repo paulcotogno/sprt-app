@@ -1,7 +1,13 @@
 import { getSportsInterface } from "../services/sql.service";
 
+export interface SportUpdate {
+  sportsUser: { sport_id: string }[]
+}
+
 export interface Settings {
-  sports: getSportsInterface[]
+  sports: getSportsInterface[],
+  all_sports: getSportsInterface[],
+  updateSport: (d: SportUpdate) => void
 }
 
 export interface Exercise {

@@ -3,14 +3,16 @@ import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { getContext } from '../../providers/data';
+import { Settings } from '../../components/settings';
+import { Calendar } from '../../components/calendar';
+import { SportDetail } from '../../components/sportDetail';
 import AuthPage from '../auth';
-import { Settings } from '../settings';
-import { Calendar } from './calendar';
-import SportDetail from './sportDetail';
+import SportsPage from '../sports';
+
 import styles from './style.module.scss';
 
 export default function Home() {
-  const { auth: { user, isConnected } } = getContext();
+  const { auth: { user, isConnected }, settings: { sports } } = getContext();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -23,6 +25,8 @@ export default function Home() {
   )
 
   if (isConnected && !user) return <AuthPage />
+
+  if (sports.length === 0) return <SportsPage />
 
   return (
     <>

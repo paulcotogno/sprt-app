@@ -2,6 +2,7 @@ import { motion, motionValue, PanInfo, useTransform, Variants } from 'motion/rea
 import styles from './style.module.scss'
 import { getContext } from '../../providers/data'
 import { SyncApp } from '../../services/sync/down.service';
+import { Sports } from '../sports';
 
 
 export const Settings = ({ close }: { close: () => void }) => {
@@ -21,8 +22,6 @@ export const Settings = ({ close }: { close: () => void }) => {
       y: 0
     }
   }
-
-  backdropFilter.on('change', (v) => console.log(v))
 
   const dragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.y > 200) {
@@ -59,6 +58,9 @@ const Info = () => {
           <p>last synced: {user.synced_at}</p>
           <div className={styles.btn} onClick={() => SyncApp(user.user_token)}>sync now</div>
         </div>
+      </div>
+      <div>
+        <Sports />
       </div>
     </>
   )

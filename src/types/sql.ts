@@ -44,7 +44,16 @@ export interface SportDb {
   type_id: string,
   synced_at: string,
   updated_at: string,
-  is_deleted: boolean
+  is_deleted: number
+}
+
+export interface SportUserDb {
+  id: string,
+  sport_id: string,
+  user_id: string,
+  updated_at: string,
+  synced_at: string,
+  is_deleted: number
 }
 
 export interface SportTypeDb {
@@ -52,5 +61,5 @@ export interface SportTypeDb {
   name: string,
   synced_at: string,
   updated_at: string,
-  is_deleted: boolean
+  is_deleted: number
 }

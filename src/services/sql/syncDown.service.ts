@@ -1,5 +1,5 @@
 import { SessionServer } from "../../types/api";
-import { CycleDb, ExerciseDb, SportDb, SportTypeDb } from "../../types/sql";
+import { CycleDb, ExerciseDb, SportDb, SportTypeDb, SportUserDb } from "../../types/sql";
 import { getDb } from "../sql.service";
 
 export async function updateOrCreateSportTypes(batch: SportTypeDb[], synced_date: string) {
@@ -58,6 +58,40 @@ export async function updateOrCreateSports(batch: SportDb[], synced_date: string
     ON CONFLICT(id) DO UPDATE SET
       name = excluded.name,
       type_id = excluded.type_id,
+      updated_at = excluded.updated_at,
+      synced_at = excluded.synced_at,
+      is_deleted = excluded.is_deleted
+  `;
+
+  const db = await getDb();
+
+  await db.execute(sql, values);
+}
+
+export async function updateOrCreateSportsUser(batch: SportUserDb[], synced_date?: string) {
+  const columns = ['id', 'sport_id', 'user_id', 'updated_at', 'synced_at', 'is_deleted'];
+  const placeholdersPerRow = `(${columns.map(() => '?').join(', ')})`;
+
+  const placeholders = batch.map(() => placeholdersPerRow).join(', ');
+
+  const values: (string | number)[] = [];
+  batch.forEach((su) => {
+    values.push(
+      su.id,
+      su.sport_id,
+      su.user_id,
+      su.updated_at,
+      synced_date || su.synced_at,
+      su.is_deleted ? 1 : 0
+    )
+  })
+
+  const sql = `
+    INSERT INTO SportUser (${columns.join(', ')})
+    VALUES ${placeholders}
+    ON CONFLICT(id) DO UPDATE SET
+      sport_id = excluded.sport_id,
+      user_id = excluded.user_id,
       updated_at = excluded.updated_at,
       synced_at = excluded.synced_at,
       is_deleted = excluded.is_deleted

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { getContext } from "../../../providers/data";
+import { getContext } from "../../providers/data";
 
 import { motion } from "motion/react";
-import { getDetailBySportByDay, getDetailHistoryBySport } from "../../../services/sql.service";
+import { getDetailBySportByDay, getDetailHistoryBySport } from "../../services/sql.service";
 import styles from './style.module.scss';
 
 interface SportDetails {
@@ -12,7 +12,7 @@ interface SportDetails {
   percent: number
 }
 
-export default function SportDetail({ day = new Date() }: { day?: Date }) {
+export function SportDetail({ day = new Date() }: { day?: Date }) {
   const { settings: { sports } } = getContext();
 
   const [details, setDetails] = useState<SportDetails[]>();
