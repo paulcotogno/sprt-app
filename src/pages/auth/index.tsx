@@ -33,7 +33,7 @@ export default function AuthPage() {
 
     if (password.length + 1 === 6) {
       console.log('test login ' + newPassword);
-      await authUser({ type, name, password: newPassword }).catch((err) => {
+      await authUser({ type, name: name.toLowerCase(), password: newPassword }).catch((err) => {
         setError(JSON.stringify(err));
         setPassword('');
       });

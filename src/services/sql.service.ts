@@ -1,9 +1,9 @@
 import Database from "@tauri-apps/plugin-sql";
 import { v4 as uuidv4 } from 'uuid';
-import { SessionServer } from "../types/api";
+import { SessionServer, SportUserServer } from "../types/api";
 import { CycleDb, ExerciseDb, SportDb, SportTypeDb, SportUserDb, UserDb } from "../types/sql";
 import { fetchApi } from "./api.service";
-import { updateOrCreateCycles, updateOrCreateExercises, updateOrCreateSessions, updateOrCreateSports, updateOrCreateSportTypes } from "./sql/syncDown.service";
+import { updateOrCreateCycles, updateOrCreateExercises, updateOrCreateSessions, updateOrCreateSports, updateOrCreateSportsUser, updateOrCreateSportTypes } from "./sync/syncDown.service";
 
 // Constante pour l'URL de la base de données
 const DB_URL: string = "sqlite:mydb.db";
@@ -86,8 +86,8 @@ export const AuthUserService = async ({ name, password, type }: { name: string, 
 // FONCTIONS SYNC
 // ---------------------------
 
-type Table = 'Sport' | 'SportType' | 'Session' | 'Cycle' | 'Exercise';
-type Batch = SportDb[] | SportTypeDb[] | SessionServer[] | CycleDb[] | ExerciseDb[];
+type Table = 'Sport' | 'SportType' | 'Session' | 'Cycle' | 'Exercise' | 'SportUser';
+type Batch = SportDb[] | SportTypeDb[] | SessionServer[] | CycleDb[] | ExerciseDb[] | SportUserServer[];
 
 export async function updateOrCreateBatch(table: Table, batch: Batch, synced_date: string) {
   if (batch.length === 0) {
@@ -111,6 +111,9 @@ export async function updateOrCreateBatch(table: Table, batch: Batch, synced_dat
       return 1;
     case 'Exercise':
       await updateOrCreateExercises(batch as ExerciseDb[], synced_date);
+      return 1;
+    case 'SportUser':
+      await updateOrCreateSportsUser(batch as SportUserServer[], synced_date);
       return 1;
     default:
       console.log('default');
@@ -350,7 +353,7 @@ export async function retrieveSportsUser(user_id: string) {
 export async function getSportsUser(user_id: string) {
   const db = await getDb();
   const sql = `
-    SELECT id, user_id, sport_id, updated_at, synced_at, is_deleted
+    SELECT id, user_id, sport_id, order_index, updated_at, synced_at, is_deleted
     FROM SportUser
     WHERE user_id = '${user_id}'
   `

@@ -1,7 +1,7 @@
 import { motion, motionValue, PanInfo, useTransform, Variants } from 'motion/react'
 import styles from './style.module.scss'
 import { getContext } from '../../providers/data'
-import { SyncApp } from '../../services/sync/down.service';
+import { SyncApp } from '../../services/sync.service';
 import { Sports } from '../sports';
 
 
@@ -59,7 +59,7 @@ const Info = () => {
           <div className={styles.btn} onClick={() => SyncApp(user.user_token)}>sync now</div>
         </div>
       </div>
-      <div>
+      <div className={styles.sports}>
         <Sports />
       </div>
     </>

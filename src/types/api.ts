@@ -14,3 +14,12 @@ export interface SessionServer {
   updated_at: Date,
   is_deleted: boolean
 }
+
+export interface SportUserServer {
+  id: string,
+  user_id: string,
+  sport_id: string,
+  order_index: number,
+  updated_at: string,
+  is_deleted: boolean
+}

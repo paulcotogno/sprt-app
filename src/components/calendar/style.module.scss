@@ -5,6 +5,8 @@
   margin-bottom: 12px;
 
   display: flex;
+
+  touch-action: pan-x;
 }
 
 .grid {

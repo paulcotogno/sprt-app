@@ -64,6 +64,7 @@ const MIGRATION_CREATE_SPORT_DEVICE = `
         id TEST PRIMARY KEY,
         sport_id TEXT NOT NULL,
         user_id TEXT NOT NULL,
+        order_index INTEGER NOT NULL,
         updated_at DATETIME DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'now', 'utc') || 'Z'),
         synced_at DATETIME,
         is_deleted BOOLEAN DEFAULT false,
@@ -89,23 +90,23 @@ const MIGRATION_CREATE_EXERCISE = `
 `
 
 export const REMOVE_ALL = `
-DELETE FROM Exercise;
-DELETE FROM Sport;
-DELETE FROM SportType;
-DELETE FROM Cycle;
-DELETE FROM Session;
-DELETE FROM SportUser;
-DELETE FROM User;
+    DELETE FROM Exercise;
+    DELETE FROM Sport;
+    DELETE FROM SportType;
+    DELETE FROM Cycle;
+    DELETE FROM Session;
+    DELETE FROM SportUser;
+    DELETE FROM User;
 `;
 
 export const DROP_ALL = `
-DROP TABLE User;
-DROP TABLE SportType;
-DROP TABLE Sport;
-DROP TABLE Session;
-DROP TABLE Cycle;
-DROP TABLE SportUser;
-DROP TABLE Exercise;
+    DROP TABLE User;
+    DROP TABLE SportType;
+    DROP TABLE Sport;
+    DROP TABLE Session;
+    DROP TABLE Cycle;
+    DROP TABLE SportUser;
+    DROP TABLE Exercise;
 `
 
 export default async function migrations() {
@@ -121,8 +122,8 @@ export default async function migrations() {
     await db.execute(MIGRATION_CREATE_SPORT_DEVICE);
     await db.execute(MIGRATION_CREATE_EXERCISE);
 
-    //await db.execute(REMOVE_ALL)
     //await db.execute(DROP_ALL)
+    //await db.execute(REMOVE_ALL)
 
     return db;
 }

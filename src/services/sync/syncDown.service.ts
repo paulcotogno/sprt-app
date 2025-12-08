@@ -1,5 +1,5 @@
-import { SessionServer } from "../../types/api";
-import { CycleDb, ExerciseDb, SportDb, SportTypeDb, SportUserDb } from "../../types/sql";
+import { SessionServer, SportUserServer } from "../../types/api";
+import { CycleDb, ExerciseDb, SportDb, SportTypeDb } from "../../types/sql";
 import { getDb } from "../sql.service";
 
 export async function updateOrCreateSportTypes(batch: SportTypeDb[], synced_date: string) {
@@ -68,8 +68,8 @@ export async function updateOrCreateSports(batch: SportDb[], synced_date: string
   await db.execute(sql, values);
 }
 
-export async function updateOrCreateSportsUser(batch: SportUserDb[], synced_date?: string) {
-  const columns = ['id', 'sport_id', 'user_id', 'updated_at', 'synced_at', 'is_deleted'];
+export async function updateOrCreateSportsUser(batch: SportUserServer[], synced_date: string) {
+  const columns = ['id', 'sport_id', 'user_id', 'order_index', 'updated_at', 'synced_at', 'is_deleted'];
   const placeholdersPerRow = `(${columns.map(() => '?').join(', ')})`;
 
   const placeholders = batch.map(() => placeholdersPerRow).join(', ');
@@ -80,8 +80,9 @@ export async function updateOrCreateSportsUser(batch: SportUserDb[], synced_date
       su.id,
       su.sport_id,
       su.user_id,
+      su.order_index,
       su.updated_at,
-      synced_date || su.synced_at,
+      synced_date,
       su.is_deleted ? 1 : 0
     )
   })
@@ -92,6 +93,7 @@ export async function updateOrCreateSportsUser(batch: SportUserDb[], synced_date
     ON CONFLICT(id) DO UPDATE SET
       sport_id = excluded.sport_id,
       user_id = excluded.user_id,
+      order_index = excluded.order_index,
       updated_at = excluded.updated_at,
       synced_at = excluded.synced_at,
       is_deleted = excluded.is_deleted

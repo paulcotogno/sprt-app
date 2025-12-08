@@ -47,7 +47,8 @@
     flex-wrap: wrap;
 
     .element {
-      width: 20%;
+      flex: 1 0;
+      min-width: 25%;
     }
   }
 

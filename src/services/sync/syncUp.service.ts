@@ -1,4 +1,4 @@
-import { CycleDb, ExerciseDb, SessionDb } from "../../types/sql";
+import { CycleDb, ExerciseDb, SessionDb, SportUserDb } from "../../types/sql";
 import { getDb } from "../sql.service";
 
 
@@ -9,7 +9,7 @@ export async function retrieveSessionsToSync() {
     `SELECT id, user_id, start_time, end_time, notes, updated_at, synced_at, is_deleted FROM Session
     WHERE updated_at > synced_at`
   )
-  
+
   const sessionsTyped = sessions.map((session) => ({
     ...session,
     end_time: session.end_time === null ? undefined : session.end_time,
@@ -55,7 +55,26 @@ export async function retrieveExercisesToSync() {
   return exercisesTyped;
 }
 
-export async function updateTableSynced(table: 'Session' | 'Cycle' | 'Exercise', synced_date: Date, batchIds: string[]) {
+export async function retrieveSportsUserToSync() {
+  const db = await getDb();
+
+  const exercises: SportUserDb[] = await db.select(`
+    SELECT id, user_id, sport_id, order_index, updated_at, synced_at, is_deleted
+    FROM SportUser
+    WHERE updated_at > synced_at
+  `)
+
+  const exercisesTyped = exercises.map((exercise) => ({
+    ...exercise,
+    synced_at: undefined,
+    user_id: undefined,
+    is_deleted: exercise.is_deleted === 1 ? true : false
+  }))
+
+  return exercisesTyped;
+}
+
+export async function updateTableSynced(table: 'Session' | 'Cycle' | 'Exercise' | 'SportUser', synced_date: Date, batchIds: string[]) {
   const db = await getDb();
 
   await db.execute(`

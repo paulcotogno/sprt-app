@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, useState } from "react";
 import { Outlet } from "react-router";
 import { createSession, saveCycle, saveExercise } from "../services/sql.service";
 import { getContext } from "./data";
-import { SyncApp } from "../services/sync/down.service";
+import { SyncApp } from "../services/sync.service";
 
 const CYCLE_NUMBER = 3;//to-do a recuperer des settings
 

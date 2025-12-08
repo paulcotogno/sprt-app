@@ -2,8 +2,6 @@ import { useState } from "react";
 import { getContext } from "../../providers/data";
 import { getSportsInterface } from "../../services/sql.service";
 
-import { v4 as uuid } from 'uuid';
-
 import style from './style.module.scss';
 
 export function Sports() {
@@ -15,12 +13,7 @@ export function Sports() {
     updateSport({
       sportsUser:
         Sus.map((Su) => ({
-          user_id: user.id,
-          sport_id: Su.id,
-          id: uuid(),
-          updated_at: new Date().toISOString(),
-          synced_at: new Date(2020, 1, 1).toISOString(),
-          is_deleted: 0
+          sport_id: Su.id
         }))
     })
   }
@@ -46,7 +39,7 @@ export function Sports() {
         }
       </div>
       {
-        SportsSelected.length > 0 &&
+        SportsSelected.map((s) => s.id).join(',') !== sports.map((s) => s.id).join(',') &&
         <div onClick={() => clic(SportsSelected)} className={style.button}>save</div>
       }
       <div className={style.all_sports}>

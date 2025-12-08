@@ -1,13 +1,12 @@
 import Database from "@tauri-apps/plugin-sql";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import migrations, { REMOVE_ALL } from "../services/migration.service";
-import { AuthUserService, createSession, getDb, retrieveSports, getSportsInterface, getSportsUser, retrieveSportsUser, retrieveUser } from "../services/sql.service";
-import { updateOrCreateSportsUser } from "../services/sql/syncDown.service";
-import { SyncApp } from "../services/sync/down.service";
+import { AuthUserService, createSession, getDb, getSportsInterface, retrieveSports, retrieveSportsUser, retrieveUser } from "../services/sql.service";
+import { updateSportUser } from "../services/sportUser/sportsUser.service";
+import { SyncApp } from "../services/sync.service";
 import { Session, Settings, SportUpdate } from "../types/provider";
 import { UserDb } from "../types/sql";
 import { fakePromise, fakePromiseVoid } from "../utils";
-import { updateSportUser } from "../services/sql/sportsUser.service";
 
 interface AuthParams {
   type: 'login' | 'register',

@@ -51,6 +51,7 @@ export interface SportUserDb {
   id: string,
   sport_id: string,
   user_id: string,
+  order_index: number,
   updated_at: string,
   synced_at: string,
   is_deleted: number
