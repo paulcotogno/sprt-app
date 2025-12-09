@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, PanInfo, motion, motionValue, useAnimate, useTransform } from 'motion/react';
-import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { DetailsMonth, getDetailsOfDaysByMonth } from '../../services/sql.service';
 import { getDateFormated } from '../../utils';
 import styles from './style.module.scss';
@@ -15,6 +15,15 @@ interface Base {
   prevHeight: number
 }
 
+interface DaysOfMonth {
+  date_details: string;
+  date: string;
+  day: number;
+  month: number;
+  dayOfWeek: number;
+  isToday: boolean;
+}
+
 export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAction<Date>>, date: Date }) => {
   const type = "MONTH";
 
@@ -22,8 +31,13 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
   const [month, setMonth] = useState<number>(new Date().getMonth());
   const [year, setYear] = useState<number>(new Date().getFullYear());
 
+  const fakeCalendar = useRef<HTMLDivElement>(null);
 
-  /// ANIMATION
+  const [fakeDayInMonth, setFakeDayInMonth] = useState<DaysOfMonth[]>([]);
+  const [dayInMonth, setDayInMonth] = useState<DaysOfMonth[]>([]);
+
+  const [base, setBase] = useState<Base>({ height: 0, top: 0, next: 0, prev: 0, nextHeight: 0, prevHeight: 0 });
+
   const getDaysFromMonth = (monthIndex: number) => {
     const monthNbDays = new Date(year, (month + monthIndex) + 1, 0).getDate();
 
@@ -45,7 +59,7 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
     return days;
   }
 
-  const dayInStr = useMemo(() => {
+  useEffect(() => {
     const days = [];
 
     for (let i = -2; i < 3; i++) {
@@ -53,7 +67,7 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
       days.push(...addDays);
     }
 
-    return days;
+    setFakeDayInMonth(days);
   }, [day, month, year])
 
   const [monthData, setMonthData] = useState<DetailsMonth[]>();
@@ -84,8 +98,6 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
 
   const weekDays = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"];
 
-  const [base, setBase] = useState<Base>({ height: 0, top: 0, next: 0, prev: 0, nextHeight: 0, prevHeight: 0 });
-
   const findBloc = (blocMonth: number, blocDay: number) => {
     const dateToFind = new Date(year, blocMonth, blocDay).toLocaleDateString('fr-FR');
 
@@ -95,8 +107,10 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
   }
 
   useEffect(() => {
+    if (fakeDayInMonth.length === 0) return;
+
     //container
-    const getContainerBox = document.getElementById(`bloc-${dayInStr[0].date}`)?.parentElement?.getBoundingClientRect();
+    const getContainerBox = document.getElementById(`bloc-${fakeDayInMonth[0].date}`)?.parentElement?.getBoundingClientRect();;
 
     //elems
     const firstDayElem = findBloc(month, 1);
@@ -132,7 +146,9 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
       prevHeight,
       nextHeight
     })
-  }, [dayInStr])
+
+    setDayInMonth(fakeDayInMonth)
+  }, [fakeDayInMonth])
 
   const checkIfActualMonth = (month: number) => {
     const actualMonth = new Date().getMonth()
@@ -151,7 +167,7 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
   }
 
   return (
-    <div>
+    <div style={{ position: 'relative' }}>
       <div className={styles.infos}>
         <div className={styles.info}>
           <div className={styles.calendar}>{new Date(year, month, day).toLocaleString('fr-FR', { month: 'long' })} {year}</div>
@@ -168,9 +184,22 @@ export const Calendar = ({ changeDate, date }: { changeDate: Dispatch<SetStateAc
           }
         </div>
       </div>
+      <div className={clsx(styles.grid_container)}
+        style={{ left: '-9px', top: '0px', width: '100%', height: 'auto', opacity: 0, zIndex: '-9999', position: 'absolute' }}
+      >
+        <div className={styles.grid} ref={fakeCalendar}>
+          {
+            fakeDayInMonth.map((day) => (
+              <div key={day.date} className={styles.element} id={`bloc-${day.date}`} style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek } as React.CSSProperties}>
+                <div className={styles.span}>{day.day}</div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
       <CalendarGrid change={change} month={month} base={base}>
         {
-          dayInStr.map((day) => (
+          dayInMonth.map((day) => (
             <CalendarDay key={day.date} changeDate={changeDate} date={date} day={day} data={monthData} month={month} />
           ))
         }
@@ -217,9 +246,7 @@ const CalendarDay = ({ day, month, data, changeDate, date }: { day: Day, month: 
   return (
     <div
       onClick={() => changeDate(actualDate)}
-      className={clsx(styles.element, (day.month === month) && styles.current, isToday && styles.currentElem,
-        // dragging && styles.dragging
-      )} id={`bloc-${day.date}`}
+      className={clsx(styles.element, (day.month === month) && styles.current, isToday && styles.currentElem)}
       style={{ "--day": day.dayOfWeek === 0 ? 7 : day.dayOfWeek } as React.CSSProperties}>
       <div className={styles.span}>{day.day}</div>
       <motion.div
@@ -247,10 +274,6 @@ const CalendarGrid = ({ children, change, base }: CalendarGrid) => {
 
   const yCalendar = useTransform(y, (val) => val + -base.top)
 
-  const handlePanStart = () => {
-    //setDragging(true)
-  }
-
   const handlePan = (_: MouseEvent, info: PanInfo) => {
     y.set(info.offset.y)
   }
@@ -261,15 +284,10 @@ const CalendarGrid = ({ children, change, base }: CalendarGrid) => {
 
   const handlePanEnd = (_: MouseEvent, info: PanInfo) => {
     if (Math.abs(info.offset.y) > 100 || Math.abs(info.velocity.y) > 500) {
-      animate(height, info.offset.y < 0 ? base.nextHeight : base.prevHeight, {
-        onComplete() {
-          console.log('completed', height.get())
-        }
-      })
+      animate(height, info.offset.y < 0 ? base.nextHeight : base.prevHeight)
       animate(y, info.offset.y < 0 ? base.next : base.prev, {
         onComplete() {
           change(info.offset.y < 0 ? 'NXT' : 'PRV')
-          //setDragging(false)
         },
       })
     } else {
@@ -281,11 +299,10 @@ const CalendarGrid = ({ children, change, base }: CalendarGrid) => {
 
   return (
     <motion.div className={styles.grid_container}
-      style={{ height: height }}
+      style={{ height }}
     >
       <motion.div
         className={styles.grid}
-        onPanStart={handlePanStart}
         onPan={handlePan}
         onPanEnd={handlePanEnd}
         style={{
